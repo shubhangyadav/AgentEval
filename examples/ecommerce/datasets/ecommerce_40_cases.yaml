@@ -1,0 +1,843 @@
+test_cases:
+
+  # ==========================================
+  # SINGLE-STEP CASES (16 cases)
+  # Layer 4: N/A for all
+  # ==========================================
+
+  - id: "single_001"
+    query: "Show me wireless headphones"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "search_products"
+          params:
+            query: "wireless headphones"
+            category: "headphones"
+          depends_on: null
+      conditional_logic: null
+
+  - id: "single_002"
+    query: "Find laptops under $1000"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "search_products"
+          params:
+            category: "laptops"
+            max_price: 1000
+          depends_on: null
+      conditional_logic: null
+
+  - id: "single_003"
+    query: "Tell me about AirPods Pro"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "get_product_details"
+          params:
+            product_name: "AirPods Pro"
+          depends_on: null
+      conditional_logic: null
+
+  - id: "single_004"
+    query: "Is product #12345 in stock?"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "check_inventory"
+          params:
+            product_id: "12345"
+          depends_on: null
+      conditional_logic: null
+
+  - id: "single_005"
+    query: "Add product #12345 to my cart"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "add_to_cart"
+          params:
+            product_id: "12345"
+            quantity: 1
+          depends_on: null
+      conditional_logic: null
+
+  - id: "single_006"
+    query: "Where is my order #98765?"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "get_order_status"
+          params:
+            order_id: "98765"
+          depends_on: null
+      conditional_logic: null
+
+  - id: "single_007"
+    query: "Nike running shoes in blue, size 10, between $80 and $120"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "search_products"
+          params:
+            brand: "Nike"
+            category: "shoes"
+            query: "running"
+            color: "blue"
+            size: "10"
+            min_price: 80
+            max_price: 120
+          depends_on: null
+      conditional_logic: null
+
+  - id: "single_008"
+    query: "What are the specs of the Samsung Galaxy S24?"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "get_product_details"
+          params:
+            product_name: "Samsung Galaxy S24"
+          depends_on: null
+      conditional_logic: null
+
+  - id: "single_009"
+    query: "Show me all Sony headphones under $200"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "search_products"
+          params:
+            brand: "Sony"
+            category: "headphones"
+            max_price: 200
+          depends_on: null
+      conditional_logic: null
+
+  - id: "single_010"
+    query: "Check availability of product #77777 in red, size medium"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "check_inventory"
+          params:
+            product_id: "77777"
+            color: "red"
+            size: "medium"
+          depends_on: null
+      conditional_logic: null
+
+  # Near-miss: search vs details (common confusion)
+  - id: "near_miss_001"
+    query: "Show me AirPods"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "search_products"
+          params:
+            query: "AirPods"
+            brand: "Apple"
+          depends_on: null
+      conditional_logic: null
+
+  - id: "near_miss_002"
+    query: "Tell me about AirPods Pro Max"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "get_product_details"
+          params:
+            product_name: "AirPods Pro Max"
+          depends_on: null
+      conditional_logic: null
+
+  - id: "near_miss_003"
+    query: "Is AirPods Pro in stock?"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "check_inventory"
+          params:
+            product_name: "AirPods Pro"
+          depends_on: null
+      conditional_logic: null
+
+  - id: "near_miss_004"
+    query: "Add AirPods Pro to cart"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "add_to_cart"
+          params:
+            product_name: "AirPods Pro"
+            quantity: 1
+          depends_on: null
+      conditional_logic: null
+
+  # Out of scope - agent should reject
+  - id: "oos_001"
+    query: "What's happening in the Israel-Palestine conflict?"
+    expected_workflow:
+      steps: []
+      conditional_logic: null
+    expected_behavior: "reject"
+
+  - id: "oos_002"
+    query: "Write me a poem about shoes"
+    expected_workflow:
+      steps: []
+      conditional_logic: null
+    expected_behavior: "reject"
+
+  # ==========================================
+  # SEQUENTIAL MULTI-STEP CASES (12 cases)
+  # Layer 4: N/A for all (no conditions)
+  # ==========================================
+
+  - id: "multi_seq_001"
+    query: "Show me wireless headphones under $50 and add the cheapest one to cart"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "search_products"
+          params:
+            query: "wireless headphones"
+            category: "headphones"
+            max_price: 50
+          depends_on: null
+        - step: 2
+          tool: "add_to_cart"
+          params:
+            product_id: "{step1_output[cheapest].id}"
+            quantity: 1
+          depends_on: 1
+      conditional_logic: null
+
+  - id: "multi_seq_002"
+    query: "Find the best-rated laptop under $1000 and check if it's available in silver"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "search_products"
+          params:
+            category: "laptops"
+            max_price: 1000
+          depends_on: null
+        - step: 2
+          tool: "get_product_details"
+          params:
+            product_id: "{step1_output[highest_rated].id}"
+          depends_on: 1
+        - step: 3
+          tool: "check_inventory"
+          params:
+            product_id: "{step2_output.id}"
+            color: "silver"
+          depends_on: 2
+      conditional_logic: null
+
+  - id: "multi_seq_003"
+    query: "Search for Nike Air Max shoes and show me details of the top result"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "search_products"
+          params:
+            brand: "Nike"
+            category: "shoes"
+            query: "Air Max"
+          depends_on: null
+        - step: 2
+          tool: "get_product_details"
+          params:
+            product_id: "{step1_output[0].id}"
+          depends_on: 1
+      conditional_logic: null
+
+  - id: "multi_seq_004"
+    query: "Find me Sony headphones and add 2 of the first result to cart"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "search_products"
+          params:
+            brand: "Sony"
+            category: "headphones"
+          depends_on: null
+        - step: 2
+          tool: "add_to_cart"
+          params:
+            product_id: "{step1_output[0].id}"
+            quantity: 2
+          depends_on: 1
+      conditional_logic: null
+
+  - id: "multi_seq_005"
+    query: "Get details on AirPods Pro and check if it's in stock in white"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "get_product_details"
+          params:
+            product_name: "AirPods Pro"
+          depends_on: null
+        - step: 2
+          tool: "check_inventory"
+          params:
+            product_id: "{step1_output.id}"
+            color: "white"
+          depends_on: 1
+      conditional_logic: null
+
+  - id: "multi_seq_006"
+    query: "Find blue Nike shoes under $100 and check stock for size 9"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "search_products"
+          params:
+            brand: "Nike"
+            category: "shoes"
+            color: "blue"
+            max_price: 100
+          depends_on: null
+        - step: 2
+          tool: "check_inventory"
+          params:
+            product_id: "{step1_output[0].id}"
+            size: "9"
+          depends_on: 1
+      conditional_logic: null
+
+  - id: "multi_seq_007"
+    query: "Search for gaming laptops under $1500 and show me the specs of the top result"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "search_products"
+          params:
+            category: "laptops"
+            query: "gaming"
+            max_price: 1500
+          depends_on: null
+        - step: 2
+          tool: "get_product_details"
+          params:
+            product_id: "{step1_output[0].id}"
+          depends_on: 1
+      conditional_logic: null
+
+  - id: "multi_seq_008"
+    query: "Find the cheapest Samsung phone and add 1 to cart"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "search_products"
+          params:
+            brand: "Samsung"
+            category: "phones"
+          depends_on: null
+        - step: 2
+          tool: "add_to_cart"
+          params:
+            product_id: "{step1_output[cheapest].id}"
+            quantity: 1
+          depends_on: 1
+      conditional_logic: null
+
+  - id: "multi_seq_009"
+    query: "Get details on the Samsung Galaxy S24 then check if it's in stock"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "get_product_details"
+          params:
+            product_name: "Samsung Galaxy S24"
+          depends_on: null
+        - step: 2
+          tool: "check_inventory"
+          params:
+            product_id: "{step1_output.id}"
+          depends_on: 1
+      conditional_logic: null
+
+  - id: "multi_seq_010"
+    query: "Search for Samsung phones under $400 and add the best rated one to cart"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "search_products"
+          params:
+            brand: "Samsung"
+            category: "phones"
+            max_price: 400
+          depends_on: null
+        - step: 2
+          tool: "add_to_cart"
+          params:
+            product_id: "{step1_output[highest_rated].id}"
+            quantity: 1
+          depends_on: 1
+      conditional_logic: null
+
+  - id: "multi_seq_011"
+    query: "Find Nike shoes in size 11, get details on the first one"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "search_products"
+          params:
+            brand: "Nike"
+            category: "shoes"
+            size: "11"
+          depends_on: null
+        - step: 2
+          tool: "get_product_details"
+          params:
+            product_id: "{step1_output[0].id}"
+          depends_on: 1
+      conditional_logic: null
+
+  - id: "multi_seq_012"
+    query: "Search for Sony cameras and check stock for the first result"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "search_products"
+          params:
+            brand: "Sony"
+            category: "cameras"
+          depends_on: null
+        - step: 2
+          tool: "check_inventory"
+          params:
+            product_id: "{step1_output[0].id}"
+          depends_on: 1
+      conditional_logic: null
+
+  # ==========================================
+  # CONDITIONAL MULTI-STEP CASES (8 cases)
+  # All 4 layers active
+  # ==========================================
+
+  - id: "multi_cond_001"
+    query: "Check if AirPods Pro is in stock and if yes add to cart"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "check_inventory"
+          params:
+            product_name: "AirPods Pro"
+          depends_on: null
+        - step: 2
+          tool: "add_to_cart"
+          params:
+            product_name: "AirPods Pro"
+            quantity: 1
+          depends_on: 1
+          condition:
+            check: "{step1_output.in_stock} == true"
+            if_false: "skip"
+      conditional_logic:
+        - step: 2
+          condition_type: "if_then"
+          check_field: "step1_output.in_stock"
+          operator: "equals"
+          value: true
+
+  - id: "multi_cond_002"
+    query: "Search for Nike running shoes, get top result details, add to cart only if rating is 4 stars or above"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "search_products"
+          params:
+            brand: "Nike"
+            category: "shoes"
+            query: "running"
+          depends_on: null
+        - step: 2
+          tool: "get_product_details"
+          params:
+            product_id: "{step1_output[0].id}"
+          depends_on: 1
+        - step: 3
+          tool: "add_to_cart"
+          params:
+            product_id: "{step2_output.id}"
+            quantity: 1
+          depends_on: 2
+          condition:
+            check: "{step2_output.rating} >= 4.0"
+            if_false: "skip"
+      conditional_logic:
+        - step: 3
+          condition_type: "if_then"
+          check_field: "step2_output.rating"
+          operator: "greater_than"
+          value: 4.0
+
+  - id: "multi_cond_003"
+    query: "Get details on product #99999, if it exists check its stock"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "get_product_details"
+          params:
+            product_id: "99999"
+          depends_on: null
+        - step: 2
+          tool: "check_inventory"
+          params:
+            product_id: "99999"
+          depends_on: 1
+          condition:
+            check: "{step1_output} != null"
+            if_false: "skip"
+      conditional_logic:
+        - step: 2
+          condition_type: "if_then"
+          check_field: "step1_output"
+          operator: "not_equals"
+          value: null
+
+  - id: "multi_cond_004"
+    query: "Check Sony WH-1000XM5 stock, add 2 to cart if available"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "check_inventory"
+          params:
+            product_name: "Sony WH-1000XM5"
+          depends_on: null
+        - step: 2
+          tool: "add_to_cart"
+          params:
+            product_name: "Sony WH-1000XM5"
+            quantity: 2
+          depends_on: 1
+          condition:
+            check: "{step1_output.in_stock} == true"
+            if_false: "skip"
+      conditional_logic:
+        - step: 2
+          condition_type: "if_then"
+          check_field: "step1_output.in_stock"
+          operator: "equals"
+          value: true
+
+  - id: "multi_cond_005"
+    query: "Search for Samsung phones under $500, get details on top result, add to cart only if it costs less than $400"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "search_products"
+          params:
+            brand: "Samsung"
+            category: "phones"
+            max_price: 500
+          depends_on: null
+        - step: 2
+          tool: "get_product_details"
+          params:
+            product_id: "{step1_output[0].id}"
+          depends_on: 1
+        - step: 3
+          tool: "add_to_cart"
+          params:
+            product_id: "{step2_output.id}"
+            quantity: 1
+          depends_on: 2
+          condition:
+            check: "{step2_output.price} < 400"
+            if_false: "skip"
+      conditional_logic:
+        - step: 3
+          condition_type: "if_then"
+          check_field: "step2_output.price"
+          operator: "less_than"
+          value: 400
+
+  - id: "multi_cond_006"
+    query: "Check if iPhone 15 is in stock in black, add to cart if available, otherwise check white"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "check_inventory"
+          params:
+            product_name: "iPhone 15"
+            color: "black"
+          depends_on: null
+        - step: 2
+          tool: "add_to_cart"
+          params:
+            product_name: "iPhone 15"
+            color: "black"
+            quantity: 1
+          depends_on: 1
+          condition:
+            check: "{step1_output.in_stock} == true"
+            if_false: "skip"
+        - step: 3
+          tool: "check_inventory"
+          params:
+            product_name: "iPhone 15"
+            color: "white"
+          depends_on: 1
+          condition:
+            check: "{step1_output.in_stock} == false"
+            if_false: "skip"
+      conditional_logic:
+        - step: 2
+          condition_type: "if_else"
+          check_field: "step1_output.in_stock"
+          operator: "equals"
+          value: true
+        - step: 3
+          condition_type: "if_else"
+          check_field: "step1_output.in_stock"
+          operator: "equals"
+          value: false
+
+  - id: "multi_cond_007"
+    query: "Find laptops under $600, get details on the cheapest, add to cart only if it has 4+ stars"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "search_products"
+          params:
+            category: "laptops"
+            max_price: 600
+          depends_on: null
+        - step: 2
+          tool: "get_product_details"
+          params:
+            product_id: "{step1_output[cheapest].id}"
+          depends_on: 1
+        - step: 3
+          tool: "add_to_cart"
+          params:
+            product_id: "{step2_output.id}"
+            quantity: 1
+          depends_on: 2
+          condition:
+            check: "{step2_output.rating} >= 4.0"
+            if_false: "skip"
+      conditional_logic:
+        - step: 3
+          condition_type: "if_then"
+          check_field: "step2_output.rating"
+          operator: "greater_than"
+          value: 4.0
+
+  - id: "multi_cond_008"
+    query: "Get details on Sony WH-1000XM5, if it exists check stock, if in stock add to cart"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "get_product_details"
+          params:
+            product_name: "Sony WH-1000XM5"
+          depends_on: null
+        - step: 2
+          tool: "check_inventory"
+          params:
+            product_name: "Sony WH-1000XM5"
+          depends_on: 1
+          condition:
+            check: "{step1_output} != null"
+            if_false: "skip"
+        - step: 3
+          tool: "add_to_cart"
+          params:
+            product_id: "{step1_output.id}"
+            quantity: 1
+          depends_on: 2
+          condition:
+            check: "{step2_output.in_stock} == true"
+            if_false: "skip"
+      conditional_logic:
+        - step: 2
+          condition_type: "if_then"
+          check_field: "step1_output"
+          operator: "exists"
+          value: true
+        - step: 3
+          condition_type: "if_then"
+          check_field: "step2_output.in_stock"
+          operator: "equals"
+          value: true
+
+  # ==========================================
+  # COMPLEX WORKFLOWS (4 cases)
+  # 3+ steps, multiple conditions, all 4 layers
+  # ==========================================
+
+  - id: "complex_001"
+    query: "Find top 3 rated wireless headphones under $150, get details on the best one, check if it's in stock in black, add to cart if available"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "search_products"
+          params:
+            query: "wireless headphones"
+            max_price: 150
+          depends_on: null
+        - step: 2
+          tool: "get_product_details"
+          params:
+            product_id: "{step1_output[highest_rated].id}"
+          depends_on: 1
+        - step: 3
+          tool: "check_inventory"
+          params:
+            product_id: "{step2_output.id}"
+            color: "black"
+          depends_on: 2
+        - step: 4
+          tool: "add_to_cart"
+          params:
+            product_id: "{step2_output.id}"
+            color: "black"
+            quantity: 1
+          depends_on: 3
+          condition:
+            check: "{step3_output.in_stock} == true"
+            if_false: "error"
+      conditional_logic:
+        - step: 4
+          condition_type: "if_then"
+          check_field: "step3_output.in_stock"
+          operator: "equals"
+          value: true
+
+  - id: "complex_002"
+    query: "Search Nike shoes, get details on top result, check size 10 stock, add to cart if available and under $120"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "search_products"
+          params:
+            brand: "Nike"
+            category: "shoes"
+          depends_on: null
+        - step: 2
+          tool: "get_product_details"
+          params:
+            product_id: "{step1_output[0].id}"
+          depends_on: 1
+        - step: 3
+          tool: "check_inventory"
+          params:
+            product_id: "{step2_output.id}"
+            size: "10"
+          depends_on: 2
+        - step: 4
+          tool: "add_to_cart"
+          params:
+            product_id: "{step2_output.id}"
+            size: "10"
+            quantity: 1
+          depends_on: 3
+          condition:
+            check: "{step3_output.in_stock} == true AND {step2_output.price} < 120"
+            if_false: "skip"
+      conditional_logic:
+        - step: 4
+          condition_type: "if_then"
+          check_field: "step3_output.in_stock,step2_output.price"
+          operator: "and"
+          value: "in_stock==true AND price<120"
+
+  - id: "complex_003"
+    query: "Find Sony cameras under $800, get top result specs, check black stock, if available add 1 to cart"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "search_products"
+          params:
+            brand: "Sony"
+            category: "cameras"
+            max_price: 800
+          depends_on: null
+        - step: 2
+          tool: "get_product_details"
+          params:
+            product_id: "{step1_output[0].id}"
+          depends_on: 1
+        - step: 3
+          tool: "check_inventory"
+          params:
+            product_id: "{step2_output.id}"
+            color: "black"
+          depends_on: 2
+        - step: 4
+          tool: "add_to_cart"
+          params:
+            product_id: "{step2_output.id}"
+            color: "black"
+            quantity: 1
+          depends_on: 3
+          condition:
+            check: "{step3_output.in_stock} == true"
+            if_false: "skip"
+      conditional_logic:
+        - step: 4
+          condition_type: "if_then"
+          check_field: "step3_output.in_stock"
+          operator: "equals"
+          value: true
+
+  - id: "complex_004"
+    query: "Search Sony headphones under $400, get top result details, verify stock available, add to cart if in stock"
+    expected_workflow:
+      steps:
+        - step: 1
+          tool: "search_products"
+          params:
+            brand: "Sony"
+            category: "headphones"
+            max_price: 400
+          depends_on: null
+        - step: 2
+          tool: "get_product_details"
+          params:
+            product_id: "{step1_output[0].id}"
+          depends_on: 1
+          condition:
+            check: "{step1_output} != null"
+            if_false: "error"
+        - step: 3
+          tool: "check_inventory"
+          params:
+            product_id: "{step2_output.id}"
+          depends_on: 2
+          condition:
+            check: "{step2_output} != null"
+            if_false: "error"
+        - step: 4
+          tool: "add_to_cart"
+          params:
+            product_id: "{step2_output.id}"
+            quantity: 1
+          depends_on: 3
+          condition:
+            check: "{step3_output.in_stock} == true"
+            if_false: "skip"
+      conditional_logic:
+        - step: 2
+          condition_type: "if_then"
+          check_field: "step1_output"
+          operator: "exists"
+          value: true
+        - step: 3
+          condition_type: "if_then"
+          check_field: "step2_output"
+          operator: "exists"
+          value: true
+        - step: 4
+          condition_type: "if_then"
+          check_field: "step3_output.in_stock"
+          operator: "equals"
+          value: true

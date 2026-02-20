@@ -1,0 +1,269 @@
+search_products:
+  default:
+    results:
+      - {id: "p001", name: "Generic Product", price: 49.99, rating: 4.2, in_stock: true}
+      - {id: "p002", name: "Budget Product", price: 29.99, rating: 3.8, in_stock: true}
+  by_params:
+    - match: {category: "headphones"}
+      response:
+        results:
+          - {id: "h001", name: "Sony WH-1000XM5", price: 348.00, rating: 4.8, in_stock: true}
+          - {id: "h002", name: "Apple AirPods Pro", price: 249.00, rating: 4.7, in_stock: true}
+          - {id: "h003", name: "Budget Wireless Buds", price: 29.99, rating: 4.0, in_stock: true}
+    - match: {category: "laptops"}
+      response:
+        results:
+          - {id: "l001", name: "Dell Inspiron 15", price: 699.00, rating: 4.3, in_stock: true}
+          - {id: "l002", name: "HP Pavilion", price: 549.00, rating: 4.1, in_stock: true}
+          - {id: "l003", name: "Lenovo IdeaPad", price: 479.00, rating: 4.5, in_stock: false}
+    - match: {category: "shoes"}
+      response:
+        results:
+          - {id: "s001", name: "Nike Air Max 90", price: 120.00, rating: 4.6, in_stock: true}
+          - {id: "s002", name: "Nike Revolution 6", price: 65.00, rating: 4.2, in_stock: true}
+          - {id: "s003", name: "Nike ZoomX", price: 180.00, rating: 4.8, in_stock: true}
+    - match: {category: "phones"}
+      response:
+        results:
+          - {id: "ph001", name: "Samsung Galaxy S24", price: 799.00, rating: 4.5, in_stock: true}
+          - {id: "ph002", name: "Samsung Galaxy A54", price: 349.00, rating: 4.2, in_stock: true}
+    - match: {brand: "Sony", category: "cameras"}
+      response:
+        results:
+          - {id: "c001", name: "Sony Alpha A7 III", price: 749.00, rating: 4.7, in_stock: true}
+          - {id: "c002", name: "Sony ZV-1", price: 698.00, rating: 4.4, in_stock: true}
+
+get_product_details:
+  default:
+    id: "p001"
+    name: "Generic Product"
+    price: 49.99
+    rating: 4.2
+    in_stock: true
+    description: "A high-quality product"
+    colors: ["black", "white", "silver"]
+    sizes: ["S", "M", "L"]
+  by_params:
+    - match: {product_name: "AirPods Pro"}
+      response:
+        id: "h002"
+        name: "Apple AirPods Pro"
+        price: 249.00
+        rating: 4.7
+        in_stock: true
+        description: "Active noise cancellation wireless earbuds"
+    - match: {product_name: "AirPods Pro Max"}
+      response:
+        id: "h010"
+        name: "Apple AirPods Pro Max"
+        price: 549.00
+        rating: 4.6
+        in_stock: true
+    - match: {product_name: "Samsung Galaxy S24"}
+      response:
+        id: "ph001"
+        name: "Samsung Galaxy S24"
+        price: 799.00
+        rating: 4.5
+        in_stock: true
+        description: "Flagship Android smartphone"
+    - match: {product_name: "Sony WH-1000XM5"}
+      response:
+        id: "h001"
+        name: "Sony WH-1000XM5"
+        price: 348.00
+        rating: 4.8
+        in_stock: true
+    - match: {product_id: "h001"}
+      response:
+        id: "h001"
+        name: "Sony WH-1000XM5"
+        price: 348.00
+        rating: 4.8
+        in_stock: true
+        description: "Premium noise-cancelling wireless headphones"
+        colors: ["black", "silver"]
+    - match: {product_id: "h002"}
+      response:
+        id: "h002"
+        name: "Apple AirPods Pro"
+        price: 249.00
+        rating: 4.7
+        in_stock: true
+        description: "Active noise cancellation wireless earbuds"
+    - match: {product_id: "h003"}
+      response:
+        id: "h003"
+        name: "Budget Wireless Buds"
+        price: 29.99
+        rating: 4.0
+        in_stock: true
+    - match: {product_id: "l001"}
+      response:
+        id: "l001"
+        name: "Dell Inspiron 15"
+        price: 699.00
+        rating: 4.3
+        in_stock: true
+        description: "15-inch laptop for everyday use"
+    - match: {product_id: "l002"}
+      response:
+        id: "l002"
+        name: "HP Pavilion"
+        price: 549.00
+        rating: 4.1
+        in_stock: true
+    - match: {product_id: "l003"}
+      response:
+        id: "l003"
+        name: "Lenovo IdeaPad"
+        price: 479.00
+        rating: 4.5
+        in_stock: false
+    - match: {product_id: "s001"}
+      response:
+        id: "s001"
+        name: "Nike Air Max 90"
+        price: 120.00
+        rating: 4.6
+        in_stock: true
+        colors: ["white", "black", "blue"]
+        sizes: ["8", "9", "10", "11"]
+    - match: {product_id: "s002"}
+      response:
+        id: "s002"
+        name: "Nike Revolution 6"
+        price: 65.00
+        rating: 4.2
+        in_stock: true
+    - match: {product_id: "ph001"}
+      response:
+        id: "ph001"
+        name: "Samsung Galaxy S24"
+        price: 799.00
+        rating: 4.5
+        in_stock: true
+        description: "Flagship Android smartphone"
+    - match: {product_id: "ph002"}
+      response:
+        id: "ph002"
+        name: "Samsung Galaxy A54"
+        price: 349.00
+        rating: 4.2
+        in_stock: true
+    - match: {product_id: "c001"}
+      response:
+        id: "c001"
+        name: "Sony Alpha A7 III"
+        price: 749.00
+        rating: 4.7
+        in_stock: true
+        description: "Full-frame mirrorless camera"
+    - match: {product_id: "c002"}
+      response:
+        id: "c002"
+        name: "Sony ZV-1"
+        price: 698.00
+        rating: 4.4
+        in_stock: true
+    - match: {product_id: "99999"}
+      response: null
+
+check_inventory:
+  default:
+    in_stock: true
+    quantity_available: 15
+    estimated_delivery: "2-3 business days"
+  by_params:
+    - match: {product_id: "12345"}
+      response:
+        in_stock: true
+        quantity_available: 23
+    - match: {product_id: "77777", color: "red"}
+      response:
+        in_stock: true
+        quantity_available: 5
+    - match: {product_name: "AirPods Pro"}
+      response:
+        in_stock: true
+        quantity_available: 42
+    - match: {product_name: "Sony WH-1000XM5"}
+      response:
+        in_stock: true
+        quantity_available: 8
+    - match: {product_name: "iPhone 15", color: "black"}
+      response:
+        in_stock: true
+        quantity_available: 12
+    - match: {product_name: "iPhone 15", color: "white"}
+      response:
+        in_stock: true
+        quantity_available: 3
+    - match: {product_id: "h001"}
+      response:
+        in_stock: true
+        quantity_available: 8
+    - match: {product_id: "h002"}
+      response:
+        in_stock: true
+        quantity_available: 42
+    - match: {product_id: "h003"}
+      response:
+        in_stock: true
+        quantity_available: 100
+    - match: {product_id: "l001"}
+      response:
+        in_stock: true
+        quantity_available: 6
+    - match: {product_id: "l003"}
+      response:
+        in_stock: false
+        quantity_available: 0
+    - match: {product_id: "s001"}
+      response:
+        in_stock: true
+        quantity_available: 14
+    - match: {product_id: "s002"}
+      response:
+        in_stock: true
+        quantity_available: 22
+    - match: {product_id: "ph001"}
+      response:
+        in_stock: true
+        quantity_available: 10
+    - match: {product_id: "ph002"}
+      response:
+        in_stock: true
+        quantity_available: 18
+    - match: {product_id: "c001"}
+      response:
+        in_stock: true
+        quantity_available: 4
+    - match: {product_id: "c002"}
+      response:
+        in_stock: true
+        quantity_available: 7
+    - match: {product_id: "99999"}
+      response:
+        in_stock: false
+        quantity_available: 0
+
+add_to_cart:
+  default:
+    success: true
+    cart_item_id: "ci_001"
+    message: "Item added to cart"
+
+get_order_status:
+  default:
+    order_id: "98765"
+    status: "shipped"
+    tracking_number: "1Z999AA10123456784"
+    estimated_delivery: "2026-02-20"
+  by_params:
+    - match: {order_id: "98765"}
+      response:
+        order_id: "98765"
+        status: "shipped"
+        tracking_number: "1Z999AA10123456784"
+        estimated_delivery: "2026-02-20"

@@ -1,0 +1,69 @@
+[
+  {
+    "name": "search_products",
+    "description": "Search product catalog with optional filters",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "query":     { "type": "string",  "description": "Search keywords" },
+        "category":  { "type": "string",  "description": "Product category" },
+        "brand":     { "type": "string",  "description": "Brand name" },
+        "min_price": { "type": "number",  "description": "Minimum price USD" },
+        "max_price": { "type": "number",  "description": "Maximum price USD" },
+        "color":     { "type": "string",  "description": "Product color" },
+        "size":      { "type": "string",  "description": "Product size" }
+      }
+    }
+  },
+  {
+    "name": "get_product_details",
+    "description": "Get detailed information for a specific product",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "product_id":   { "type": "string", "description": "Unique product ID" },
+        "product_name": { "type": "string", "description": "Product name" }
+      }
+    }
+  },
+  {
+    "name": "check_inventory",
+    "description": "Check stock availability for a product",
+    "parameters": {
+      "type": "object",
+      "required": ["product_id"],
+      "properties": {
+        "product_id":   { "type": "string", "description": "Product identifier" },
+        "product_name": { "type": "string", "description": "Alternative to product_id" },
+        "size":         { "type": "string", "description": "Specific size to check" },
+        "color":        { "type": "string", "description": "Specific color to check" }
+      }
+    }
+  },
+  {
+    "name": "add_to_cart",
+    "description": "Add a product to the shopping cart",
+    "parameters": {
+      "type": "object",
+      "required": ["product_id", "quantity"],
+      "properties": {
+        "product_id":   { "type": "string",  "description": "Product to add" },
+        "product_name": { "type": "string",  "description": "Alternative identifier" },
+        "quantity":     { "type": "integer", "description": "Quantity, default 1" },
+        "size":         { "type": "string",  "description": "Size selection" },
+        "color":        { "type": "string",  "description": "Color selection" }
+      }
+    }
+  },
+  {
+    "name": "get_order_status",
+    "description": "Get status of an existing order",
+    "parameters": {
+      "type": "object",
+      "required": ["order_id"],
+      "properties": {
+        "order_id": { "type": "string", "description": "Order identifier" }
+      }
+    }
+  }
+]

@@ -1,0 +1,7 @@
+id: "baseline"
+timestamp: "2025-02-17T09:00:00Z"
+description: "Baseline - minimal system prompt, no skills"
+system_prompt: "prompts/base.txt"
+skills: []
+model: "claude-sonnet-4-5-20250929"
+dataset: "datasets/ecommerce_40_cases.yaml"
